@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tt-live-timing-v5';
+const CACHE_NAME = 'tt-live-timing-v6';
 const ASSETS = [
   './',
   './index.html',
