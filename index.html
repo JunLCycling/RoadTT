@@ -781,7 +781,7 @@
       display: block;
     }
 
-    /* 控制區（待分配佇列 + 紀錄時間鍵） */
+    /* 控制區（待分配佇列 + 紀錄時間鍵 / 匯出區） */
     .p3-control-panel {
       flex-shrink: 0;
       background: #13161e;
@@ -885,6 +885,48 @@
       transform: scale(0.96);
     }
 
+    /* 完成全部趟數後的匯出按鈕區 */
+    .mass-export-bar {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mass-export-bar.visible {
+      display: grid;
+    }
+
+    .btn-export {
+      min-height: 54px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      transition: transform 0.06s ease;
+    }
+
+    .btn-export:active {
+      transform: scale(0.96);
+    }
+
+    .btn-export-img {
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+      color: #111827;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-export-csv {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+    }
+
     /* ===== 橫式版面適配（手機與平板：紀錄時間鍵置於右下角） ===== */
     @media (orientation: landscape) {
       .mode-grid {
@@ -946,7 +988,11 @@
         font-size: 21px;
       }
 
-      /* 同時出發橫式：單行四欄呈現（名次、選手、圈數、各趟秒數） */
+      .mass-export-bar {
+        grid-template-columns: 1fr;
+      }
+
+      /* 同時出發橫式：單行四欄呈現 */
       .mass-list-panel .p3-list-header {
         grid-template-columns: 34px 115px 68px 1fr;
         gap: 8px;
@@ -1042,12 +1088,12 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 100;
-      padding: 20px;
+      padding: 16px;
     }
 
     .modal-backdrop.open {
@@ -1064,18 +1110,49 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
     }
 
+    .modal-card.preview-card {
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
     .modal-title {
       font-size: 19px;
       font-weight: 800;
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       color: var(--accent-bright);
     }
 
     .modal-desc {
       font-size: 14px;
       color: var(--text-muted);
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       line-height: 1.5;
+    }
+
+    .preview-img-wrap {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y pinch-zoom;
+      background: #0b0d12;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .preview-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      user-select: auto;
+      -webkit-touch-callout: default;
     }
 
     .modal-time-inputs {
@@ -1118,6 +1195,17 @@
       padding: 12px;
       font-size: 16px;
       font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-modal-info {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -1189,7 +1277,7 @@
 
           <button type="button" id="btnModeMass" class="mode-card">
             <span class="mode-card-title">同時出發用</span>
-            <span class="mode-card-desc">全員同時起跑、分趟計時記錄</span>
+            <span class="mode-card-desc">全員同時起跑、分趟計時記錄與匯出</span>
           </button>
         </div>
       </div>
@@ -1422,7 +1510,7 @@
       </div>
     </section>
 
-    <!-- 同時出發用 - 第三頁：即時計時主畫面（全趟次秒數持續顯示，新在左、舊在右） -->
+    <!-- 同時出發用 - 第三頁：即時計時主畫面 -->
     <section id="massPage3" class="page">
       <header class="p3-topbar">
         <div class="p3-topbar-left">
@@ -1453,6 +1541,13 @@
             </div>
             <div id="massQueueChips" class="queue-chips"></div>
           </div>
+
+          <!-- 全部趟數完成時顯示匯出雙按鈕 -->
+          <div id="massExportBar" class="mass-export-bar">
+            <button type="button" id="btnMassExportImg" class="btn-export btn-export-img">🖼️ 匯出圖片</button>
+            <button type="button" id="btnMassExportCsv" class="btn-export btn-export-csv">📊 匯出試算表</button>
+          </div>
+
           <button type="button" id="btnMassRecord" class="btn-record ready-start">開始計時</button>
         </aside>
       </div>
@@ -1484,9 +1579,32 @@
       <h3 class="modal-title">完成計時</h3>
       <p class="modal-desc">請選擇接下來的操作。若要保留目前成績繼續記錄，請按取消。</p>
       <div class="modal-actions">
+        <!-- 同時出發模式且有紀錄時顯示提前匯出按鈕 -->
+        <div id="finishModalExportGroup" class="modal-actions-row" style="display:none;">
+          <button type="button" id="btnModalExportImg" class="btn-modal-confirm">🖼️ 匯出圖片</button>
+          <button type="button" id="btnModalExportCsv" class="btn-modal-info">📊 匯出試算表</button>
+        </div>
         <button type="button" id="btnFinishToRoster" class="btn-modal-confirm">返回名單修改</button>
         <button type="button" id="btnFinishResetAll" class="btn-modal-danger">結束賽事並回到首頁（清除紀錄）</button>
         <button type="button" id="btnCancelFinish" class="btn-modal-cancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 圖片匯出預覽視窗（同時出發用） -->
+  <div id="imagePreviewModal" class="modal-backdrop">
+    <div class="modal-card preview-card">
+      <h3 class="modal-title">成績圖片預覽</h3>
+      <p class="modal-desc" style="margin-bottom:10px;">點下方「分享 / 儲存圖片」可存入相簿或傳送，也可直接長按圖片儲存。</p>
+      <div class="preview-img-wrap">
+        <img id="previewImg" alt="成績表格圖片" />
+      </div>
+      <div class="modal-actions">
+        <div class="modal-actions-row">
+          <button type="button" id="btnSharePreviewImg" class="btn-modal-confirm">📤 分享 / 儲存圖片</button>
+          <button type="button" id="btnDownloadPreviewImg" class="btn-modal-info">⬇️ 下載 PNG</button>
+        </div>
+        <button type="button" id="btnClosePreviewModal" class="btn-modal-cancel">關閉</button>
       </div>
     </div>
   </div>
@@ -1531,6 +1649,11 @@
     let editingAthleteId = null;
     let activeFinishMode = 'tt';
     let toastTimer = null;
+
+    // 暫存最新產生的匯出圖片資料（確保 iOS navigator.share 在點擊瞬間同步觸發）
+    let exportedImgBlob = null;
+    let exportedImgDataUrl = '';
+    let exportedImgFilename = 'RoadTT_result.png';
 
     // ===== 工具函式 =====
     function pad2(n) {
@@ -1612,6 +1735,18 @@
         return { text: `${sign}${totalMin}:${pad2(sec)}.${tenths}`, cls };
       }
       return { text: `${sign}${sec}.${tenths}`, cls };
+    }
+
+    function getDateTag() {
+      const now = new Date();
+      return {
+        compact: `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`,
+        display: `${now.getFullYear()}/${pad2(now.getMonth() + 1)}/${pad2(now.getDate())}`
+      };
+    }
+
+    function sanitizeFilenamePart(str) {
+      return String(str || '').trim().replace(/[\\/:*?"<>|\s]+/g, '_');
     }
 
     function showToast(msg) {
@@ -2194,7 +2329,7 @@
     }
 
     // ======================================================
-    // 分層二：同時出發用（Mass Start 分趟計時）
+    // 分層二：同時出發用（Mass Start 分趟計時 + 圖片/試算表匯出）
     // ======================================================
     function syncMassPage1Inputs() {
       document.getElementById('massCountSelect').value = state.mass.config.count;
@@ -2265,6 +2400,10 @@
 
     function hasMassLapForRound(ath, roundNum) {
       return ath.laps.some(l => l.round === roundNum);
+    }
+
+    function hasAnyMassLap() {
+      return state.mass.athletes.some(a => a.laps && a.laps.length > 0);
     }
 
     function getMassAthleteStats(ath) {
@@ -2356,22 +2495,27 @@
       const { totalAthletes, recordedThisRound, pendingCount } = getMassCurrentRoundCounts();
 
       const recordBtn = document.getElementById('btnMassRecord');
+      const exportBar = document.getElementById('massExportBar');
+
       if (allRoundsCompleted) {
-        recordBtn.textContent = '已完成全部趟數';
-        recordBtn.classList.remove('ready-start');
-        recordBtn.disabled = true;
-      } else if (!isRunning) {
-        recordBtn.textContent = '開始計時';
-        recordBtn.classList.add('ready-start');
-        recordBtn.disabled = false;
-      } else if (recordedThisRound >= totalAthletes) {
-        recordBtn.textContent = '已記滿，請點選選手';
-        recordBtn.classList.remove('ready-start');
-        recordBtn.disabled = true;
+        recordBtn.style.display = 'none';
+        exportBar.classList.add('visible');
       } else {
-        recordBtn.textContent = `紀錄時間 (${recordedThisRound}/${totalAthletes})`;
-        recordBtn.classList.remove('ready-start');
-        recordBtn.disabled = false;
+        recordBtn.style.display = '';
+        exportBar.classList.remove('visible');
+        if (!isRunning) {
+          recordBtn.textContent = '開始計時';
+          recordBtn.classList.add('ready-start');
+          recordBtn.disabled = false;
+        } else if (recordedThisRound >= totalAthletes) {
+          recordBtn.textContent = '已記滿，請點選選手';
+          recordBtn.classList.remove('ready-start');
+          recordBtn.disabled = true;
+        } else {
+          recordBtn.textContent = `紀錄時間 (${recordedThisRound}/${totalAthletes})`;
+          recordBtn.classList.remove('ready-start');
+          recordBtn.disabled = false;
+        }
       }
 
       document.getElementById('btnMassUndo').disabled = state.mass.historyStack.length === 0;
@@ -2408,7 +2552,6 @@
           ? `${stats.lapsDone}/${totalRounds}完`
           : `${stats.lapsDone}/${totalRounds}圈`;
 
-        // 所有圈數持續顯示，最新在左、舊的往右排
         let lapsHtml = '';
         if (isZero) {
           lapsHtml = `<span class="mass-laps-empty">--:--.-</span>`;
@@ -2478,7 +2621,7 @@
 
       if (state.mass.currentRoundStartTs == null) {
         if (state.mass.activeRound > totalRounds) {
-          showToast(`已完成全部 ${totalRounds} 趟`);
+          showToast(`已完成全部 ${totalRounds} 趟，可點下方按鈕匯出`);
         } else {
           showToast('請先按下「開始計時」');
         }
@@ -2532,7 +2675,7 @@
         state.mass.currentRoundStartTs = null;
         state.mass.activeRound += 1;
         if (state.mass.activeRound > totalRounds) {
-          showToast(`全部 ${totalRounds} 趟已完成！`);
+          showToast(`全部 ${totalRounds} 趟已完成！可匯出圖片或試算表`);
         } else {
           showToast(`第 ${finishedRound} 趟完成，準備開始第 ${state.mass.activeRound} 趟`);
         }
@@ -2571,6 +2714,269 @@
 
       renderMassPage3();
       saveState();
+    }
+
+    // ===== 同時出發用：彙整順向匯出資料（第1趟 → 第N趟） =====
+    function buildMassExportData() {
+      const athletesInOrder = [...state.mass.athletes].sort((a, b) => a.order - b.order);
+      let maxRound = 0;
+      athletesInOrder.forEach(a => {
+        a.laps.forEach(l => {
+          if (l.round > maxRound) maxRound = l.round;
+        });
+      });
+      const roundCount = Math.max(1, maxRound);
+
+      const rows = athletesInOrder.map(ath => {
+        const name = ath.name.trim() || `選手 ${ath.order}`;
+        const times = [];
+        for (let r = 1; r <= roundCount; r++) {
+          const rec = ath.laps.find(l => l.round === r);
+          times.push(rec ? formatDuration(rec.durationMs) : '');
+        }
+        return { name, times };
+      });
+
+      const dateInfo = getDateTag();
+      const dist = state.mass.config.distance ? state.mass.config.distance.trim() : '';
+      const distSlug = dist ? `_${sanitizeFilenamePart(dist)}` : '';
+      const baseFilename = `RoadTT_同時出發_${dateInfo.compact}${distSlug}`;
+
+      return { rows, roundCount, dateInfo, dist, baseFilename };
+    }
+
+    // ===== 匯出 1：PNG 表格圖片（由左至右：選手、第1趟 → 第N趟） =====
+    function openMassImageExport() {
+      if (!hasAnyMassLap()) {
+        showToast('尚無任何計時紀錄可匯出');
+        return;
+      }
+
+      const { rows, roundCount, dateInfo, dist, baseFilename } = buildMassExportData();
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+      // 動態量測最長選手姓名寬度
+      ctx.font = `700 18px ${fontFamily}`;
+      let maxNameW = ctx.measureText('選手').width;
+      rows.forEach(r => {
+        const w = ctx.measureText(r.name).width;
+        if (w > maxNameW) maxNameW = w;
+      });
+
+      const padX = 28;
+      const padY = 26;
+      const titleAreaH = 70;
+      const headerRowH = 44;
+      const dataRowH = 44;
+      const nameColW = Math.min(280, Math.max(120, Math.ceil(maxNameW) + 34));
+      const lapColW = 104;
+
+      const tableW = nameColW + roundCount * lapColW;
+      const tableH = headerRowH + rows.length * dataRowH;
+      const logicalW = Math.max(420, padX * 2 + tableW);
+      const logicalH = padY * 2 + titleAreaH + tableH;
+
+      const dpr = 2;
+      canvas.width = logicalW * dpr;
+      canvas.height = logicalH * dpr;
+      ctx.scale(dpr, dpr);
+
+      // 背景
+      ctx.fillStyle = '#0e1015';
+      ctx.fillRect(0, 0, logicalW, logicalH);
+
+      // 頂部標題與資訊
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `800 24px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('同時出發計時紀錄', padX, padY);
+
+      const metaParts = [`日期：${dateInfo.display}`, `共 ${roundCount} 趟`];
+      if (dist) metaParts.push(`距離：${dist}`);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `600 14px ${fontFamily}`;
+      ctx.fillText(metaParts.join('  ｜  '), padX, padY + 34);
+
+      const tableX = padX;
+      const tableY = padY + titleAreaH;
+
+      // 表頭底色
+      ctx.fillStyle = '#242a38';
+      ctx.fillRect(tableX, tableY, tableW, headerRowH);
+
+      // 表頭文字
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `800 15px ${fontFamily}`;
+      ctx.textBaseline = 'middle';
+
+      ctx.textAlign = 'left';
+      ctx.fillText('選手', tableX + 14, tableY + headerRowH / 2);
+
+      ctx.textAlign = 'center';
+      for (let r = 1; r <= roundCount; r++) {
+        const cx = tableX + nameColW + (r - 1) * lapColW + lapColW / 2;
+        ctx.fillText(`第${r}趟`, cx, tableY + headerRowH / 2);
+      }
+
+      // 資料列
+      rows.forEach((row, idx) => {
+        const ry = tableY + headerRowH + idx * dataRowH;
+        ctx.fillStyle = idx % 2 === 0 ? '#181c26' : '#13161f';
+        ctx.fillRect(tableX, ry, tableW, dataRowH);
+
+        // 選手姓名
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 16px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(row.name, tableX + 14, ry + dataRowH / 2, nameColW - 22);
+
+        // 各趟秒數（第1趟 → 第N趟）
+        ctx.font = `700 16px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        row.times.forEach((t, tIdx) => {
+          const cx = tableX + nameColW + tIdx * lapColW + lapColW / 2;
+          ctx.fillStyle = t ? '#f8fafc' : '#64748b';
+          ctx.fillText(t || '-', cx, ry + dataRowH / 2);
+        });
+      });
+
+      // 格線與外框
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(tableX + 0.5, tableY + 0.5, tableW - 1, tableH - 1);
+
+      // 橫線
+      for (let i = 1; i <= rows.length; i++) {
+        const y = tableY + headerRowH + (i - 1) * dataRowH + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(tableX, y);
+        ctx.lineTo(tableX + tableW, y);
+        ctx.stroke();
+      }
+
+      // 直線
+      for (let r = 0; r < roundCount; r++) {
+        const x = tableX + nameColW + r * lapColW + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x, tableY);
+        ctx.lineTo(x, tableY + tableH);
+        ctx.stroke();
+      }
+
+      exportedImgFilename = `${baseFilename}.png`;
+      exportedImgDataUrl = canvas.toDataURL('image/png');
+      exportedImgBlob = null;
+
+      document.getElementById('previewImg').src = exportedImgDataUrl;
+      document.getElementById('imagePreviewModal').classList.add('open');
+
+      if (canvas.toBlob) {
+        canvas.toBlob(blob => {
+          exportedImgBlob = blob;
+        }, 'image/png');
+      }
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function shareExportedImage() {
+      const blob = exportedImgBlob || (exportedImgDataUrl ? dataUrlToBlob(exportedImgDataUrl) : null);
+      if (!blob) return;
+
+      const file = new File([blob], exportedImgFilename, { type: 'image/png' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: exportedImgFilename
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // 瀏覽器不支援檔案分享時改為下載
+      downloadExportedImage();
+    }
+
+    function downloadExportedImage() {
+      if (!exportedImgDataUrl) return;
+      const a = document.createElement('a');
+      a.href = exportedImgDataUrl;
+      a.download = exportedImgFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('已下載圖片（若為 iPhone 可長按上方圖片儲存）');
+    }
+
+    // ===== 匯出 2：試算表 CSV（UTF-8 BOM，Excel / Numbers 直接開啟） =====
+    function escapeCsvCell(val) {
+      const s = String(val == null ? '' : val);
+      if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    async function exportMassSpreadsheet() {
+      if (!hasAnyMassLap()) {
+        showToast('尚無任何計時紀錄可匯出');
+        return;
+      }
+
+      const { rows, roundCount, baseFilename } = buildMassExportData();
+      const header = ['選手'];
+      for (let r = 1; r <= roundCount; r++) {
+        header.push(`第${r}趟`);
+      }
+
+      const lines = [header.map(escapeCsvCell).join(',')];
+      rows.forEach(row => {
+        lines.push([row.name, ...row.times].map(escapeCsvCell).join(','));
+      });
+
+      // 加入 UTF-8 BOM 避免繁體中文亂碼
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const filename = `${baseFilename}.csv`;
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const file = new File([blob], filename, { type: 'text/csv;charset=utf-8;' });
+
+      // iPhone / iPad 優先呼叫原生分享選單（可直接用 Numbers 開啟或存到「檔案」）
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: filename
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // 桌面或其他瀏覽器直接下載 CSV
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已匯出試算表 (.csv)');
     }
 
     // ===== 即時時鐘（僅比賽計時用第三頁顯示） =====
@@ -2632,6 +3038,7 @@
       document.getElementById('btnUndo').addEventListener('click', undoTtLastAction);
       document.getElementById('btnFinishRace').addEventListener('click', () => {
         activeFinishMode = 'tt';
+        document.getElementById('finishModalExportGroup').style.display = 'none';
         document.getElementById('finishModal').classList.add('open');
       });
 
@@ -2661,7 +3068,28 @@
       document.getElementById('btnMassUndo').addEventListener('click', undoMassLastAction);
       document.getElementById('btnMassFinish').addEventListener('click', () => {
         activeFinishMode = 'mass';
+        document.getElementById('finishModalExportGroup').style.display = hasAnyMassLap() ? 'grid' : 'none';
         document.getElementById('finishModal').classList.add('open');
+      });
+
+      // 同時出發用：匯出按鈕事件
+      document.getElementById('btnMassExportImg').addEventListener('click', openMassImageExport);
+      document.getElementById('btnMassExportCsv').addEventListener('click', exportMassSpreadsheet);
+
+      document.getElementById('btnModalExportImg').addEventListener('click', () => {
+        document.getElementById('finishModal').classList.remove('open');
+        openMassImageExport();
+      });
+      document.getElementById('btnModalExportCsv').addEventListener('click', () => {
+        document.getElementById('finishModal').classList.remove('open');
+        exportMassSpreadsheet();
+      });
+
+      // 圖片預覽 Modal 事件
+      document.getElementById('btnSharePreviewImg').addEventListener('click', shareExportedImage);
+      document.getElementById('btnDownloadPreviewImg').addEventListener('click', downloadExportedImage);
+      document.getElementById('btnClosePreviewModal').addEventListener('click', () => {
+        document.getElementById('imagePreviewModal').classList.remove('open');
       });
 
       // 完成計時共用 Modal
