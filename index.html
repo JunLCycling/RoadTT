@@ -352,12 +352,36 @@
       margin-bottom: 10px;
     }
 
-    /* 同時出發名單列（僅序號 + 姓名） */
+    /* 同時出發第二頁：趟數選單列 + 名單列 */
+    .mass-rounds-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 18px 10px;
+    }
+
+    .mass-rounds-bar label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .mass-rounds-bar .select-wrap {
+      width: 150px;
+    }
+
+    .mass-rounds-bar .select-white {
+      height: 44px;
+      font-size: 16px;
+    }
+
     .mass-col-headers {
       display: grid;
       grid-template-columns: 44px 1fr;
       gap: 10px;
-      padding: 6px 18px;
+      padding: 4px 18px 6px;
       font-size: 13px;
       color: var(--text-muted);
       font-weight: 600;
@@ -491,7 +515,7 @@
       min-height: 0;
     }
 
-    /* 預設 5 欄 */
+    /* 比賽計時用預設 5 欄 */
     .p3-list-header {
       display: grid;
       grid-template-columns: 34px 1fr 56px 76px 82px;
@@ -528,6 +552,30 @@
       margin-bottom: 8px;
       cursor: pointer;
       transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    /* 同時出發用：4 欄（名次、選手、圈數、單圈；已移除累計） */
+    .mass-list-panel .p3-list-header {
+      grid-template-columns: 38px 1fr 74px 96px;
+      gap: 8px;
+      padding: 8px 16px 6px;
+    }
+
+    .mass-list-panel .athlete-card {
+      grid-template-columns: 38px 1fr 74px 96px;
+      gap: 8px;
+      padding: 12px 12px;
+    }
+
+    .mass-list-panel .time-cell {
+      font-size: 17px;
+      color: var(--accent-bright);
+      font-weight: 800;
+    }
+
+    .mass-list-panel .time-cell.empty {
+      color: var(--text-muted);
+      font-weight: 700;
     }
 
     /* 比賽計時用指定基準選手時：7 欄 */
@@ -570,7 +618,7 @@
     }
 
     .athlete-card.selectable {
-      border-color: rgba(245, 158, 11, 0.45);
+      border-color: rgba(245, 158, 11, 0.55);
     }
 
     .athlete-card.dimmed {
@@ -763,9 +811,9 @@
       color: #111827;
       border: none;
       border-radius: 16px;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       cursor: pointer;
       box-shadow: 0 6px 22px rgba(245, 158, 11, 0.35);
       transition: transform 0.06s ease;
@@ -777,7 +825,15 @@
       box-shadow: 0 6px 22px rgba(34, 197, 94, 0.35);
     }
 
-    .btn-record:active {
+    .btn-record:disabled {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+      font-size: 17px;
+    }
+
+    .btn-record:not(:disabled):active {
       transform: scale(0.96);
     }
 
@@ -839,7 +895,7 @@
 
       .btn-record {
         min-height: 76px;
-        font-size: 23px;
+        font-size: 21px;
       }
     }
 
@@ -849,6 +905,14 @@
       .athlete-card {
         grid-template-columns: 44px 1fr 72px 104px 110px;
         gap: 10px;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .mass-list-panel .p3-list-header,
+      .mass-list-panel .athlete-card {
+        grid-template-columns: 48px 1fr 90px 128px;
+        gap: 12px;
         padding-left: 16px;
         padding-right: 16px;
       }
@@ -880,6 +944,10 @@
 
       .time-cell {
         font-size: 18px;
+      }
+
+      .mass-list-panel .time-cell {
+        font-size: 20px;
       }
 
       .rank-cell {
@@ -1038,7 +1106,7 @@
 
           <button type="button" id="btnModeMass" class="mode-card">
             <span class="mode-card-title">同時出發用</span>
-            <span class="mode-card-desc">全員同時起跑、即時單圈與累計記錄</span>
+            <span class="mode-card-desc">全員同時起跑、分趟計時記錄</span>
           </button>
         </div>
       </div>
@@ -1240,14 +1308,22 @@
       </div>
     </section>
 
-    <!-- 同時出發用 - 第二頁：選手名單 -->
+    <!-- 同時出發用 - 第二頁：選手名單 + 趟數選項 -->
     <section id="massPage2" class="page">
       <div class="p2-container">
         <div class="top-nav">
           <button type="button" id="btnMassBackToPage1" class="btn-ghost">← 返回</button>
           <span style="font-size:13px;color:var(--text-muted);">姓名可留白</span>
         </div>
-        <h2 class="page-title" style="margin-bottom:8px;">選手名單</h2>
+        <h2 class="page-title" style="margin-bottom:4px;">選手名單</h2>
+
+        <!-- 新增：趟數選項 (1-20) -->
+        <div class="mass-rounds-bar">
+          <label for="massRoundsSelect">趟數</label>
+          <div class="select-wrap">
+            <select id="massRoundsSelect" class="select-white"></select>
+          </div>
+        </div>
 
         <div class="mass-col-headers">
           <span style="text-align:center;">序號</span>
@@ -1264,7 +1340,7 @@
       </div>
     </section>
 
-    <!-- 同時出發用 - 第三頁：即時計時主畫面（無上方時間標題） -->
+    <!-- 同時出發用 - 第三頁：即時計時主畫面（無上方時間、無累計欄） -->
     <section id="massPage3" class="page">
       <header class="p3-topbar">
         <div class="p3-topbar-left">
@@ -1277,13 +1353,12 @@
       </header>
 
       <div class="p3-body">
-        <div class="p3-list-panel">
+        <div class="p3-list-panel mass-list-panel">
           <div class="p3-list-header">
             <span style="text-align:center;">名次</span>
             <span>選手</span>
             <span>圈數</span>
             <span>單圈</span>
-            <span>累計</span>
           </div>
           <div id="massTimingCards" class="p3-cards"></div>
         </div>
@@ -1360,10 +1435,12 @@
       mass: {
         config: {
           count: 10,
-          distance: ''
+          distance: '',
+          rounds: 3
         },
-        startTs: null,
-        athletes: [],
+        activeRound: 1,
+        currentRoundStartTs: null,
+        athletes: [], // [{ id, order, name, laps: [{ round, startTs, finishTs, durationMs }] }]
         pendingQueue: [],
         historyStack: []
       }
@@ -1479,7 +1556,24 @@
           state.tt = Object.assign(state.tt, parsed.tt);
           state.tt.config = Object.assign(state.tt.config, parsed.tt.config || {});
           state.mass = Object.assign(state.mass, parsed.mass);
-          state.mass.config = Object.assign(state.mass.config, parsed.mass.config || {});
+          state.mass.config = Object.assign({ count: 10, distance: '', rounds: 3 }, parsed.mass.config || {});
+          if (!state.mass.activeRound || state.mass.activeRound < 1) {
+            state.mass.activeRound = 1;
+          }
+          if (state.mass.currentRoundStartTs === undefined) {
+            state.mass.currentRoundStartTs = null;
+          }
+          // 相容舊版 mass 選手結構
+          if (Array.isArray(state.mass.athletes)) {
+            state.mass.athletes = state.mass.athletes.map((a, i) => ({
+              id: a.id || `mass_${i + 1}`,
+              order: a.order || i + 1,
+              name: a.name || '',
+              laps: Array.isArray(a.laps) ? a.laps : []
+            }));
+          } else {
+            state.mass.athletes = [];
+          }
         }
       } catch (e) {}
     }
@@ -1539,6 +1633,14 @@
         opt2.value = c;
         opt2.textContent = `${c} 人`;
         massCountSel.appendChild(opt2);
+      }
+
+      const massRoundsSel = document.getElementById('massRoundsSelect');
+      for (let r = 1; r <= 20; r++) {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = `${r} 趟`;
+        massRoundsSel.appendChild(opt);
       }
     }
 
@@ -2011,7 +2113,7 @@
     }
 
     // ======================================================
-    // 分層二：同時出發用（Mass Start）
+    // 分層二：同時出發用（Mass Start 分趟計時）
     // ======================================================
     function syncMassPage1Inputs() {
       document.getElementById('massCountSelect').value = state.mass.config.count;
@@ -2034,14 +2136,15 @@
           nextAthletes.push({
             ...existing,
             id: `mass_${i + 1}`,
-            order: i + 1
+            order: i + 1,
+            laps: Array.isArray(existing.laps) ? existing.laps : []
           });
         } else {
           nextAthletes.push({
             id: `mass_${i + 1}`,
             order: i + 1,
             name: '',
-            timestamps: []
+            laps: []
           });
         }
       }
@@ -2050,6 +2153,8 @@
     }
 
     function renderMassPage2() {
+      document.getElementById('massRoundsSelect').value = state.mass.config.rounds || 3;
+
       const listEl = document.getElementById('massRosterList');
       listEl.innerHTML = '';
 
@@ -2077,18 +2182,19 @@
       });
     }
 
+    function hasMassLapForRound(ath, roundNum) {
+      return ath.laps.some(l => l.round === roundNum);
+    }
+
     function getMassAthleteStats(ath) {
-      const lapsDone = ath.timestamps.length;
-      if (lapsDone === 0 || state.mass.startTs == null) {
-        return { lapsDone: 0, lastLapMs: null, totalMs: null };
+      const lapsDone = ath.laps.length;
+      if (lapsDone === 0) {
+        return { lapsDone: 0, lastLapMs: null };
       }
-      const startTs = state.mass.startTs;
-      const lastTs = ath.timestamps[lapsDone - 1];
-      const prevTs = lapsDone === 1 ? startTs : ath.timestamps[lapsDone - 2];
+      const lastRecord = ath.laps[lapsDone - 1];
       return {
         lapsDone,
-        lastLapMs: lastTs - prevTs,
-        totalMs: lastTs - startTs
+        lastLapMs: lastRecord.durationMs
       };
     }
 
@@ -2100,10 +2206,22 @@
             return b.stats.lapsDone - a.stats.lapsDone;
           }
           if (a.stats.lapsDone > 0) {
-            return a.stats.totalMs - b.stats.totalMs;
+            return a.stats.lastLapMs - b.stats.lastLapMs;
           }
           return a.ath.order - b.ath.order;
         });
+    }
+
+    function getMassCurrentRoundCounts() {
+      const totalAthletes = state.mass.athletes.length;
+      const assignedThisRound = state.mass.athletes.filter(a => hasMassLapForRound(a, state.mass.activeRound)).length;
+      const pendingCount = state.mass.pendingQueue.length;
+      return {
+        totalAthletes,
+        assignedThisRound,
+        pendingCount,
+        recordedThisRound: assignedThisRound + pendingCount
+      };
     }
 
     function renderMassQueue() {
@@ -2125,8 +2243,8 @@
       queue.forEach((ts, idx) => {
         const chip = document.createElement('span');
         chip.className = `queue-chip ${idx === 0 ? 'active-first' : ''}`;
-        const label = state.mass.startTs != null
-          ? formatDuration(ts - state.mass.startTs)
+        const label = state.mass.currentRoundStartTs != null
+          ? formatDuration(ts - state.mass.currentRoundStartTs)
           : formatClockMs(ts, true);
         chip.innerHTML = `<span>${label}</span>`;
 
@@ -2151,16 +2269,28 @@
     function renderMassPage3() {
       const cardsEl = document.getElementById('massTimingCards');
       const sorted = getSortedMassAthletes();
-      const hasStarted = state.mass.startTs != null;
-      const hasPending = state.mass.pendingQueue.length > 0;
+      const totalRounds = state.mass.config.rounds || 1;
+      const isRunning = state.mass.currentRoundStartTs != null;
+      const allRoundsCompleted = !isRunning && state.mass.activeRound > totalRounds;
+      const { totalAthletes, recordedThisRound, pendingCount } = getMassCurrentRoundCounts();
 
       const recordBtn = document.getElementById('btnMassRecord');
-      if (hasStarted) {
-        recordBtn.textContent = '紀錄時間';
+      if (allRoundsCompleted) {
+        recordBtn.textContent = '已完成全部趟數';
         recordBtn.classList.remove('ready-start');
-      } else {
+        recordBtn.disabled = true;
+      } else if (!isRunning) {
         recordBtn.textContent = '開始計時';
         recordBtn.classList.add('ready-start');
+        recordBtn.disabled = false;
+      } else if (recordedThisRound >= totalAthletes) {
+        recordBtn.textContent = '已記滿，請點選選手';
+        recordBtn.classList.remove('ready-start');
+        recordBtn.disabled = true;
+      } else {
+        recordBtn.textContent = `紀錄時間 (${recordedThisRound}/${totalAthletes})`;
+        recordBtn.classList.remove('ready-start');
+        recordBtn.disabled = false;
       }
 
       document.getElementById('btnMassUndo').disabled = state.mass.historyStack.length === 0;
@@ -2171,19 +2301,31 @@
 
       sorted.forEach(({ ath, stats }) => {
         const isZero = stats.lapsDone === 0;
+        const isAllDone = stats.lapsDone >= totalRounds;
+        const assignedThisRound = isRunning && hasMassLapForRound(ath, state.mass.activeRound);
+        const canAssignNow = isRunning && pendingCount > 0 && !assignedThisRound && !isAllDone;
         if (!isZero) currentRank++;
 
         const card = document.createElement('div');
         card.className = [
           'athlete-card',
           isZero ? 'dimmed' : '',
-          hasPending ? 'selectable' : ''
+          isAllDone ? 'finished' : '',
+          canAssignNow ? 'selectable' : ''
         ].join(' ').trim();
 
         const displayName = escapeHtml(ath.name.trim() || `選手 ${ath.order}`);
         const rankText = isZero ? '-' : currentRank;
         const rankClass = !isZero && currentRank === 1 ? 'rank-cell rank-1' : 'rank-cell';
-        const lapBadgeClass = isZero ? 'lap-badge zero' : 'lap-badge';
+
+        const lapBadgeClass = isAllDone
+          ? 'lap-badge done'
+          : isZero
+            ? 'lap-badge zero'
+            : 'lap-badge';
+        const lapText = isAllDone
+          ? `${stats.lapsDone}/${totalRounds}完`
+          : `${stats.lapsDone}/${totalRounds}圈`;
 
         card.innerHTML = `
           <div class="${rankClass}">${rankText}</div>
@@ -2191,10 +2333,9 @@
             <div class="athlete-name">${displayName}</div>
           </div>
           <div class="lap-cell">
-            <span class="${lapBadgeClass}">${stats.lapsDone}圈</span>
+            <span class="${lapBadgeClass}">${lapText}</span>
           </div>
           <div class="time-cell ${isZero ? 'empty' : ''}">${formatDuration(stats.lastLapMs)}</div>
-          <div class="time-cell total ${isZero ? 'empty' : ''}">${formatDuration(stats.totalMs)}</div>
         `;
 
         card.addEventListener('click', () => assignMassPendingTime(ath.id));
@@ -2203,24 +2344,50 @@
     }
 
     function handleMassRecordClick() {
+      const totalRounds = state.mass.config.rounds || 1;
       const nowMs = Date.now();
-      if (state.mass.startTs == null) {
-        state.mass.startTs = nowMs;
-        state.mass.historyStack.push({ type: 'START', timestamp: nowMs });
-        showToast('開始計時！');
+
+      if (state.mass.currentRoundStartTs == null) {
+        if (state.mass.activeRound > totalRounds) {
+          showToast(`已完成全部 ${totalRounds} 趟`);
+          return;
+        }
+        state.mass.currentRoundStartTs = nowMs;
+        state.mass.historyStack.push({
+          type: 'START',
+          round: state.mass.activeRound,
+          timestamp: nowMs
+        });
+        showToast(`第 ${state.mass.activeRound} 趟開始計時！`);
       } else {
+        const { totalAthletes, recordedThisRound } = getMassCurrentRoundCounts();
+        if (recordedThisRound >= totalAthletes) {
+          showToast(`本趟已記錄滿 ${totalAthletes} 次，請先分配選手`);
+          return;
+        }
         state.mass.pendingQueue.push(nowMs);
-        state.mass.historyStack.push({ type: 'RECORD', timestamp: nowMs });
+        state.mass.historyStack.push({
+          type: 'RECORD',
+          timestamp: nowMs
+        });
       }
+
       renderMassPage3();
       saveState();
     }
 
     function assignMassPendingTime(athleteId) {
-      if (state.mass.startTs == null) {
-        showToast('請先按下「開始計時」');
+      const totalRounds = state.mass.config.rounds || 1;
+
+      if (state.mass.currentRoundStartTs == null) {
+        if (state.mass.activeRound > totalRounds) {
+          showToast(`已完成全部 ${totalRounds} 趟`);
+        } else {
+          showToast('請先按下「開始計時」');
+        }
         return;
       }
+
       if (state.mass.pendingQueue.length === 0) {
         showToast('請先按下「紀錄時間」');
         return;
@@ -2229,23 +2396,51 @@
       const ath = state.mass.athletes.find(a => a.id === athleteId);
       if (!ath) return;
 
-      const candidateTs = state.mass.pendingQueue[0];
-      const prevTs = ath.timestamps.length === 0
-        ? state.mass.startTs
-        : ath.timestamps[ath.timestamps.length - 1];
+      if (ath.laps.length >= totalRounds) {
+        showToast(`${ath.name || `選手 ${ath.order}`} 已完成全部 ${totalRounds} 趟`);
+        return;
+      }
 
-      if (candidateTs < prevTs) {
-        showToast('此時間早於起跑或上一圈時間');
+      if (hasMassLapForRound(ath, state.mass.activeRound)) {
+        showToast(`${ath.name || `選手 ${ath.order}`} 本趟已記錄時間`);
         return;
       }
 
       const assignedTs = state.mass.pendingQueue.shift();
-      ath.timestamps.push(assignedTs);
-      state.mass.historyStack.push({
+      const roundStartTs = state.mass.currentRoundStartTs;
+      const lapRecord = {
+        round: state.mass.activeRound,
+        startTs: roundStartTs,
+        finishTs: assignedTs,
+        durationMs: Math.max(0, assignedTs - roundStartTs)
+      };
+      ath.laps.push(lapRecord);
+
+      // 檢查本趟是否全員都已分配完成
+      const allAssignedThisRound =
+        state.mass.athletes.every(a => hasMassLapForRound(a, state.mass.activeRound)) &&
+        state.mass.pendingQueue.length === 0;
+
+      const historyEntry = {
         type: 'ASSIGN',
         athleteId: ath.id,
-        timestamp: assignedTs
-      });
+        timestamp: assignedTs,
+        completedRound: allAssignedThisRound,
+        prevActiveRound: state.mass.activeRound,
+        prevStartTs: roundStartTs
+      };
+      state.mass.historyStack.push(historyEntry);
+
+      if (allAssignedThisRound) {
+        const finishedRound = state.mass.activeRound;
+        state.mass.currentRoundStartTs = null;
+        state.mass.activeRound += 1;
+        if (state.mass.activeRound > totalRounds) {
+          showToast(`全部 ${totalRounds} 趟已完成！`);
+        } else {
+          showToast(`第 ${finishedRound} 趟完成，準備開始第 ${state.mass.activeRound} 趟`);
+        }
+      }
 
       renderMassPage3();
       saveState();
@@ -2256,18 +2451,22 @@
       const last = state.mass.historyStack.pop();
 
       if (last.type === 'START') {
-        state.mass.startTs = null;
-        showToast('已復原：取消開始計時');
+        state.mass.currentRoundStartTs = null;
+        showToast(`已復原：取消第 ${last.round} 趟開始計時`);
       } else if (last.type === 'RECORD') {
         const idx = state.mass.pendingQueue.lastIndexOf(last.timestamp);
         if (idx !== -1) state.mass.pendingQueue.splice(idx, 1);
         showToast('已復原：取消剛紀錄的時間');
       } else if (last.type === 'ASSIGN') {
         const ath = state.mass.athletes.find(a => a.id === last.athleteId);
-        if (ath && ath.timestamps.length > 0) {
-          ath.timestamps.pop();
+        if (ath && ath.laps.length > 0) {
+          ath.laps.pop();
         }
         state.mass.pendingQueue.unshift(last.timestamp);
+        if (last.completedRound) {
+          state.mass.activeRound = last.prevActiveRound;
+          state.mass.currentRoundStartTs = last.prevStartTs;
+        }
         showToast('已復原：退回上一筆分配');
       } else if (last.type === 'REMOVE_QUEUE') {
         state.mass.pendingQueue.splice(last.index, 0, last.timestamp);
@@ -2351,8 +2550,16 @@
         showView('massPage2');
       });
 
+      document.getElementById('massRoundsSelect').addEventListener('change', e => {
+        state.mass.config.rounds = Number(e.target.value);
+        saveState();
+      });
+
       document.getElementById('btnMassBackToPage1').addEventListener('click', () => showView('massPage1'));
-      document.getElementById('btnMassToPage3').addEventListener('click', () => showView('massPage3'));
+      document.getElementById('btnMassToPage3').addEventListener('click', () => {
+        state.mass.config.rounds = Number(document.getElementById('massRoundsSelect').value);
+        showView('massPage3');
+      });
 
       document.getElementById('btnMassRecord').addEventListener('click', handleMassRecordClick);
       document.getElementById('btnMassUndo').addEventListener('click', undoMassLastAction);
@@ -2374,7 +2581,8 @@
       document.getElementById('btnFinishResetAll').addEventListener('click', () => {
         document.getElementById('finishModal').classList.remove('open');
         if (activeFinishMode === 'mass') {
-          state.mass.startTs = null;
+          state.mass.activeRound = 1;
+          state.mass.currentRoundStartTs = null;
           state.mass.athletes = [];
           state.mass.pendingQueue = [];
           state.mass.historyStack = [];
