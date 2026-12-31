@@ -554,28 +554,76 @@
       transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    /* 同時出發用：4 欄（名次、選手、圈數、單圈；已移除累計） */
+    /* ===== 同時出發用：持續顯示每趟秒數（新在左、舊在右） ===== */
     .mass-list-panel .p3-list-header {
-      grid-template-columns: 38px 1fr 74px 96px;
+      grid-template-columns: 34px 1fr 78px;
       gap: 8px;
       padding: 8px 16px 6px;
     }
 
-    .mass-list-panel .athlete-card {
-      grid-template-columns: 38px 1fr 74px 96px;
-      gap: 8px;
-      padding: 12px 12px;
+    .mass-list-panel .p3-list-header .mass-header-laps {
+      display: none;
+      text-align: left;
     }
 
-    .mass-list-panel .time-cell {
-      font-size: 17px;
+    .mass-list-panel .athlete-card {
+      grid-template-columns: 34px 1fr 78px;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+
+    .mass-laps-cell {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mass-lap-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .mass-lap-chip.latest {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.6);
       color: var(--accent-bright);
       font-weight: 800;
     }
 
-    .mass-list-panel .time-cell.empty {
+    .mass-lap-num {
+      font-size: 11px;
+      font-weight: 800;
       color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 1px 4px;
+      line-height: 1.2;
+    }
+
+    .mass-lap-chip.latest .mass-lap-num {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    .mass-laps-empty {
+      font-size: 14px;
       font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     /* 比賽計時用指定基準選手時：7 欄 */
@@ -897,6 +945,28 @@
         min-height: 76px;
         font-size: 21px;
       }
+
+      /* 同時出發橫式：單行四欄呈現（名次、選手、圈數、各趟秒數） */
+      .mass-list-panel .p3-list-header {
+        grid-template-columns: 34px 115px 68px 1fr;
+        gap: 8px;
+      }
+
+      .mass-list-panel .p3-list-header .mass-header-laps {
+        display: block;
+        text-align: left;
+      }
+
+      .mass-list-panel .athlete-card {
+        grid-template-columns: 34px 115px 68px 1fr;
+        gap: 8px;
+      }
+
+      .mass-laps-cell {
+        grid-column: auto;
+        padding-top: 0;
+        border-top: none;
+      }
     }
 
     /* 平板大螢幕字體與欄寬微調 */
@@ -911,10 +981,27 @@
 
       .mass-list-panel .p3-list-header,
       .mass-list-panel .athlete-card {
-        grid-template-columns: 48px 1fr 90px 128px;
+        grid-template-columns: 42px 150px 80px 1fr;
         gap: 12px;
         padding-left: 16px;
         padding-right: 16px;
+      }
+
+      .mass-list-panel .p3-list-header .mass-header-laps {
+        display: block;
+        text-align: left;
+      }
+
+      .mass-laps-cell {
+        grid-column: auto;
+        padding-top: 0;
+        border-top: none;
+        gap: 8px;
+      }
+
+      .mass-lap-chip {
+        font-size: 16px;
+        padding: 5px 10px;
       }
 
       .p3-list-panel.has-target .p3-list-header,
@@ -944,10 +1031,6 @@
 
       .time-cell {
         font-size: 18px;
-      }
-
-      .mass-list-panel .time-cell {
-        font-size: 20px;
       }
 
       .rank-cell {
@@ -1317,7 +1400,6 @@
         </div>
         <h2 class="page-title" style="margin-bottom:4px;">選手名單</h2>
 
-        <!-- 新增：趟數選項 (1-20) -->
         <div class="mass-rounds-bar">
           <label for="massRoundsSelect">趟數</label>
           <div class="select-wrap">
@@ -1340,7 +1422,7 @@
       </div>
     </section>
 
-    <!-- 同時出發用 - 第三頁：即時計時主畫面（無上方時間、無累計欄） -->
+    <!-- 同時出發用 - 第三頁：即時計時主畫面（全趟次秒數持續顯示，新在左、舊在右） -->
     <section id="massPage3" class="page">
       <header class="p3-topbar">
         <div class="p3-topbar-left">
@@ -1358,7 +1440,7 @@
             <span style="text-align:center;">名次</span>
             <span>選手</span>
             <span>圈數</span>
-            <span>單圈</span>
+            <span class="mass-header-laps">各趟秒數（新 → 舊）</span>
           </div>
           <div id="massTimingCards" class="p3-cards"></div>
         </div>
@@ -1440,7 +1522,7 @@
         },
         activeRound: 1,
         currentRoundStartTs: null,
-        athletes: [], // [{ id, order, name, laps: [{ round, startTs, finishTs, durationMs }] }]
+        athletes: [],
         pendingQueue: [],
         historyStack: []
       }
@@ -1563,7 +1645,6 @@
           if (state.mass.currentRoundStartTs === undefined) {
             state.mass.currentRoundStartTs = null;
           }
-          // 相容舊版 mass 選手結構
           if (Array.isArray(state.mass.athletes)) {
             state.mass.athletes = state.mass.athletes.map((a, i) => ({
               id: a.id || `mass_${i + 1}`,
@@ -2327,6 +2408,22 @@
           ? `${stats.lapsDone}/${totalRounds}完`
           : `${stats.lapsDone}/${totalRounds}圈`;
 
+        // 所有圈數持續顯示，最新在左、舊的往右排
+        let lapsHtml = '';
+        if (isZero) {
+          lapsHtml = `<span class="mass-laps-empty">--:--.-</span>`;
+        } else {
+          const reversedLaps = [...ath.laps].reverse();
+          lapsHtml = reversedLaps
+            .map((lap, idx) => `
+              <span class="mass-lap-chip ${idx === 0 ? 'latest' : ''}">
+                <span class="mass-lap-num">${lap.round}</span>
+                <span>${formatDuration(lap.durationMs)}</span>
+              </span>
+            `)
+            .join('');
+        }
+
         card.innerHTML = `
           <div class="${rankClass}">${rankText}</div>
           <div class="name-cell">
@@ -2335,7 +2432,7 @@
           <div class="lap-cell">
             <span class="${lapBadgeClass}">${lapText}</span>
           </div>
-          <div class="time-cell ${isZero ? 'empty' : ''}">${formatDuration(stats.lastLapMs)}</div>
+          <div class="mass-laps-cell">${lapsHtml}</div>
         `;
 
         card.addEventListener('click', () => assignMassPendingTime(ath.id));
@@ -2416,7 +2513,6 @@
       };
       ath.laps.push(lapRecord);
 
-      // 檢查本趟是否全員都已分配完成
       const allAssignedThisRound =
         state.mass.athletes.every(a => hasMassLapForRound(a, state.mass.activeRound)) &&
         state.mass.pendingQueue.length === 0;
